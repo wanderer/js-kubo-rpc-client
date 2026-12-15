@@ -61,6 +61,18 @@ describe('.dag', function () {
     expect(result.value).to.deep.equal(node)
   })
 
+  it('should get stats for a DAG node', async function () {
+    const node = { foo: 'dag-cbor-bar' }
+    const cid = await ipfs.dag.put(node, { storeCodec: 'dag-cbor', hashAlg: 'sha2-256' })
+    const result = await ipfs.dag.stat(cid)
+    const size = dagCBOR.encode(node).byteLength
+
+    expect(result.cid).to.deep.equal(cid)
+    expect(result.size).to.equal(size)
+    expect(result.numBlocks).to.equal(1)
+    expect(result.totalSize).to.equal(size)
+  })
+
   it('should error when missing DAG resolver for multicodec from requested CID', async function () {
     const cid = await ipfs.block.put(Uint8Array.from([0, 1, 2, 3]), {
       format: 'git-raw'

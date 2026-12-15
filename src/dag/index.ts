@@ -3,6 +3,7 @@ import { createGet } from './get.ts'
 import { createImport } from './import.ts'
 import { createPut } from './put.ts'
 import { createResolve } from './resolve.ts'
+import { createStat } from './stat.ts'
 import type { Codecs, HTTPRPCOptions, IPFSPath } from '../index.ts'
 import type { HTTPRPCClient } from '../lib/core.ts'
 import type { CID, Version } from 'multiformats/cid'
@@ -89,6 +90,28 @@ export interface DAGResolveResult {
    * The remainder of the Path that the node was unable to resolve
    */
   remainderPath?: string
+}
+
+export interface DAGStatResult {
+  /**
+   * The CID that was queried
+   */
+  cid: CID
+
+  /**
+   * Size of the DAG in bytes, excluding duplicate blocks
+   */
+  size: number
+
+  /**
+   * Number of blocks in the DAG, excluding duplicate blocks
+   */
+  numBlocks: number
+
+  /**
+   * Total size of all unique blocks in bytes
+   */
+  totalSize: number
 }
 
 export interface DAGExportOptions extends HTTPRPCOptions {
@@ -223,6 +246,11 @@ export interface DAGAPI {
    * within the CARs.
    */
   import(sources: ReadableStream<Uint8Array> | Iterable<Uint8Array> | AsyncIterable<Uint8Array> | AsyncIterable<AsyncIterable<Uint8Array>> | Iterable<AsyncIterable<Uint8Array>>, options?: DAGImportOptions): AsyncIterable<DAGImportResult>
+
+  /**
+   * Get statistics about a DAG
+   */
+  stat(cid: CID, options?: HTTPRPCOptions): Promise<DAGStatResult>
 }
 
 export function createDAG (client: HTTPRPCClient, codecs: Codecs): DAGAPI {
@@ -231,6 +259,7 @@ export function createDAG (client: HTTPRPCClient, codecs: Codecs): DAGAPI {
     get: createGet(client, codecs),
     import: createImport(client),
     put: createPut(client, codecs),
-    resolve: createResolve(client)
+    resolve: createResolve(client),
+    stat: createStat(client)
   }
 }
